@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.pyc
+
+# Models / weights
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.engine
+
+# Experiment outputs
+results/
+runs/
+logs/
+wandb/
+
+# Data
+data/
+datasets/
+*.zip
+*.tar
+
+# Images you generate
+*.png
+*.jpg
+
+# Env
+.env
+.venv/
