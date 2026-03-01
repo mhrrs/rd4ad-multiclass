@@ -19,8 +19,12 @@
 - add PRO (per region overlap)
 - work on getting better visualizations with top k
 
-01/31/2025:
+# 01/31/2025:
 - change some of the structuring of your models so that you can call all of them at once in a training queue or whatever else.
 - verify that the evaluation PRO metric is working correctly
 - fix the issue with your overlay
 - use init_start method for simplicity
+
+# 02/28/2026:
+- create better way to accumulate results for comparison.
+- download rd4ad git repo and get their results for each class... I don't know why I'm getting such different results having already copied their entire architecture, training, and evaluation code.
