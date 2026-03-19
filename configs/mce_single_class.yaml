@@ -1,0 +1,11 @@
+_base_: "base.yaml"
+
+experiment:
+  name: "mce_single_class"
+
+model:
+  bottleneck_type: "latent"
+
+data:
+  mvtec_roots:
+    - "/home/data/mvtec/metal_nut"

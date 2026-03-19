@@ -1,0 +1,56 @@
+# MCE Multi-Class 3-class — default loss weights
+#
+# Core MCE experiment: replaces the deterministic BNLayer with LatentBNLayer
+# (VAE-style mu/logvar heads + reparameterization) and adds three latent loss
+# components: center loss (intra-class pull), KL regularization, and inter-class
+# margin loss. Trained on 3 diverse object classes (metal_nut, bottle, cable).
+#
+# Purpose: Primary development config. Used as the base for hyperparameter
+# sweeps. Default loss weights (lambda_center=0.5, margin=1.0) were later
+# shown to be suboptimal — see mce_multi_class_optimized.yaml for tuned values.
+#
+# Key settings: bottleneck_type=latent_official, default loss weights, 3 classes
+
+experiment:
+  name: "mce_multi_3class"
+  seed: 111
+
+model:
+  bottleneck_type: "latent_official"
+  encoder_arch: "wide_resnet50_2"
+  emb_dim: 2048  # matches BNLayer output dim
+
+training:
+  batch_size: 16
+  lr: 0.005
+  optimizer: "adam"
+  adam_betas: [0.5, 0.999]
+  weight_decay: 0.0
+  scheduler: "none"
+  loss_type: "cosine"
+  epochs: 200
+  img_size: 256
+  checkpoint_every: 50
+  num_workers: 4
+
+loss:
+  lambda_latent: 0.1
+  lambda_center: 0.5
+  lambda_kl: 0.01
+  lambda_inter: 1.0
+  margin: 1.0
+
+data:
+  mvtec_roots:
+    - "/home/data/mvtec/metal_nut"
+    - "/home/data/mvtec/bottle"
+    - "/home/data/mvtec/cable"
+
+eval:
+  anomaly_map_mode: "cosine"
+  image_score_mode: "max"
+  gaussian_sigma: 4
+  max_overlay_images: 20
+
+output:
+  save_dir: "results/${experiment.name}"

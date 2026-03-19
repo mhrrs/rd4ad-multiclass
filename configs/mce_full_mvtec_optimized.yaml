@@ -1,0 +1,68 @@
+# MCE Full MVTec 15-class — OPTIMIZED loss weights
+#
+# Scales the sweep-optimized loss weights from 3-class experiments to the full
+# 15-class MVTec AD benchmark. This is the hardest setting: objects + textures
+# with widely varying appearance, scale, and defect types.
+#
+# Purpose: The main result for the paper. Tests whether optimized MCE can train
+# a single model across all 15 MVTec classes while maintaining anomaly detection
+# quality. Compared against rd4ad_official_full_mvtec.yaml (deterministic) and
+# mce_full_mvtec_no_latent.yaml (VAE without latent losses — which went NaN).
+#
+# Key settings: bottleneck_type=latent_official, optimized loss weights, 15 classes
+
+experiment:
+  name: "mce_full_15class_optimized"
+  seed: 111
+
+model:
+  bottleneck_type: "latent_official"
+  encoder_arch: "wide_resnet50_2"
+  emb_dim: 2048
+
+training:
+  batch_size: 16
+  lr: 0.005
+  optimizer: "adam"
+  adam_betas: [0.5, 0.999]
+  weight_decay: 0.0
+  scheduler: "none"
+  loss_type: "cosine"
+  epochs: 200
+  img_size: 256
+  checkpoint_every: 50
+  num_workers: 4
+
+loss:
+  lambda_latent: 0.1
+  lambda_center: 1.5
+  lambda_kl: 0.05
+  lambda_inter: 1.0
+  margin: 0.3
+
+data:
+  mvtec_roots:
+    - "/home/data/mvtec/bottle"
+    - "/home/data/mvtec/cable"
+    - "/home/data/mvtec/capsule"
+    - "/home/data/mvtec/carpet"
+    - "/home/data/mvtec/grid"
+    - "/home/data/mvtec/hazelnut"
+    - "/home/data/mvtec/leather"
+    - "/home/data/mvtec/metal_nut"
+    - "/home/data/mvtec/pill"
+    - "/home/data/mvtec/screw"
+    - "/home/data/mvtec/tile"
+    - "/home/data/mvtec/toothbrush"
+    - "/home/data/mvtec/transistor"
+    - "/home/data/mvtec/wood"
+    - "/home/data/mvtec/zipper"
+
+eval:
+  anomaly_map_mode: "cosine"
+  image_score_mode: "max"
+  gaussian_sigma: 4
+  max_overlay_images: 20
+
+output:
+  save_dir: "results/${experiment.name}"

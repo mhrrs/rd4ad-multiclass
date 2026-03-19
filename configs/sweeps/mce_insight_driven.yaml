@@ -1,0 +1,54 @@
+# Insight-driven sweep: zoomed around best config from initial random sweep
+#
+# Initial sweep (20 trials, 50 epochs each) found Trial 5 best:
+#   image_auroc=0.9760 with lambda_latent=0.1, lambda_center=1.0,
+#   lambda_kl=0.05, lambda_inter=1.0, margin=0.5
+#
+# Key insights:
+#   - Stronger center pull (1.0 vs default 0.5) improves intra-class clustering
+#   - Higher KL (0.05 vs default 0.01) provides better regularization
+#   - Tighter margin (0.5 vs default 1.0) doesn't hurt inter-class separation
+#   - lambda_latent=0.1 (default) is already near-optimal
+#
+# This sweep explores the neighborhood around these insights.
+#
+# Usage:
+#   python scripts/sweep_runner.py --config configs/mce_multi_class.yaml \
+#     --mode insight --num-trials 20 --budget-epochs 50 \
+#     --output results/sweep_insight.json
+#
+#   python scripts/sweep_runner.py --config configs/mce_multi_class.yaml \
+#     --mode sensitivity --budget-epochs 50 \
+#     --output results/sweep_sensitivity.json
+
+base_config: "configs/mce_multi_class.yaml"
+budget_epochs: 50
+target_metric: "image_auroc"
+direction: "maximize"
+
+# Centered around best config from initial sweep
+parameters:
+  loss.lambda_latent:
+    type: float
+    values: [0.05, 0.08, 0.1, 0.12, 0.15]
+    best: 0.1
+
+  loss.lambda_center:
+    type: float
+    values: [0.8, 1.0, 1.2, 1.5, 2.0]
+    best: 1.0
+
+  loss.lambda_kl:
+    type: float
+    values: [0.03, 0.05, 0.07, 0.1]
+    best: 0.05
+
+  loss.lambda_inter:
+    type: float
+    values: [0.5, 0.8, 1.0, 1.5]
+    best: 1.0
+
+  loss.margin:
+    type: float
+    values: [0.3, 0.5, 0.7]
+    best: 0.5

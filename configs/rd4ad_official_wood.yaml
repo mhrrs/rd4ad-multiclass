@@ -1,0 +1,36 @@
+# Official RD4AD baseline for wood class
+experiment:
+  name: "rd4ad_official_wood"
+  seed: 111
+
+model:
+  bottleneck_type: "official"
+  encoder_arch: "wide_resnet50_2"
+
+training:
+  batch_size: 16
+  lr: 0.005
+  optimizer: "adam"
+  adam_betas: [0.5, 0.999]
+  weight_decay: 0.0
+  scheduler: "none"
+  loss_type: "cosine"
+  epochs: 200
+  img_size: 256
+  checkpoint_every: 50
+  num_workers: 4
+
+loss: {}
+
+data:
+  mvtec_roots:
+    - "/home/data/mvtec/wood"
+
+eval:
+  anomaly_map_mode: "cosine"
+  image_score_mode: "max"
+  gaussian_sigma: 4
+  max_overlay_images: 20
+
+output:
+  save_dir: "results/${experiment.name}"

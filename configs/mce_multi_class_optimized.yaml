@@ -1,0 +1,61 @@
+# MCE Multi-Class 3-class — OPTIMIZED loss weights
+#
+# Uses sweep-optimized latent loss weights derived from 80+ trials across
+# three sweep phases (random, sensitivity analysis, insight-driven):
+#   - lambda_center=1.5 (3x default) — stronger intra-class pull
+#   - lambda_kl=0.05 (5x default) — tighter VAE regularization
+#   - margin=0.3 (0.3x default) — narrower inter-class separation target
+#   - lambda_latent=0.1, lambda_inter=1.0 — defaults confirmed optimal
+#
+# Best 50-epoch AUROC: 0.9759 (vs 0.9626 default, vs 0.9747 no-latent ablation)
+# 200-epoch results: image_auroc=0.9673, pixel_auroc=0.9570, pro_auc=0.8955
+#
+# Purpose: Demonstrates that tuned MCE latent losses improve multi-class
+# anomaly detection over both default weights and the no-latent ablation.
+# Key finding: margin is extremely sensitive (1.0 → 0.744 AUROC catastrophe).
+#
+# Key settings: bottleneck_type=latent_official, optimized loss weights, 3 classes
+
+experiment:
+  name: "mce_multi_3class_optimized"
+  seed: 111
+
+model:
+  bottleneck_type: "latent_official"
+  encoder_arch: "wide_resnet50_2"
+  emb_dim: 2048
+
+training:
+  batch_size: 16
+  lr: 0.005
+  optimizer: "adam"
+  adam_betas: [0.5, 0.999]
+  weight_decay: 0.0
+  scheduler: "none"
+  loss_type: "cosine"
+  epochs: 200
+  img_size: 256
+  checkpoint_every: 50
+  num_workers: 4
+
+loss:
+  lambda_latent: 0.1
+  lambda_center: 1.5
+  lambda_kl: 0.05
+  lambda_inter: 1.0
+  margin: 0.3
+
+data:
+  mvtec_roots:
+    - "/home/data/mvtec/metal_nut"
+    - "/home/data/mvtec/bottle"
+    - "/home/data/mvtec/cable"
+
+eval:
+  anomaly_map_mode: "cosine"
+  image_score_mode: "max"
+  gaussian_sigma: 4
+  max_overlay_images: 20
+
+output:
+  save_dir: "results/${experiment.name}"
