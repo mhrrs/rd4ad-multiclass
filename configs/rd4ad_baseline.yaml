@@ -1,0 +1,11 @@
+_base_: "base.yaml"
+
+experiment:
+  name: "rd4ad_baseline"
+
+model:
+  bottleneck_type: "oce"
+
+data:
+  mvtec_roots:
+    - "/home/data/mvtec/metal_nut"

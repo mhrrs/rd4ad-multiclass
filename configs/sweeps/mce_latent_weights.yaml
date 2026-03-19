@@ -1,0 +1,50 @@
+# Sweep config for autoresearch: latent loss weight optimization
+#
+# Base config: mce_multi_class.yaml (latent_official bottleneck)
+# Budget: 50 epochs per experiment (~5 min on single GPU)
+# Target metric: image_auroc
+#
+# Usage with autoresearch:
+#   autoresearch --program program.md --sweep configs/sweeps/mce_latent_weights.yaml
+
+base_config: "configs/mce_multi_class.yaml"
+budget_epochs: 50
+target_metric: "image_auroc"
+direction: "maximize"
+
+parameters:
+  loss.lambda_latent:
+    type: float
+    range: [0.001, 1.0]
+    log_scale: true
+    default: 0.1
+
+  loss.lambda_center:
+    type: float
+    range: [0.01, 5.0]
+    log_scale: true
+    default: 0.5
+
+  loss.lambda_kl:
+    type: float
+    range: [0.001, 0.5]
+    log_scale: true
+    default: 0.01
+
+  loss.lambda_inter:
+    type: float
+    range: [0.1, 10.0]
+    log_scale: true
+    default: 1.0
+
+  loss.margin:
+    type: float
+    range: [0.1, 5.0]
+    log_scale: false
+    default: 1.0
+
+  training.lr:
+    type: float
+    range: [0.001, 0.01]
+    log_scale: true
+    default: 0.005

@@ -1,0 +1,61 @@
+# MCE Full MVTec AD — all 15 classes, VAE bottleneck but NO latent losses
+#
+# Ablation: keeps LatentBNLayer (VAE architecture with reparameterization)
+# but sets lambda_latent=0 so center/KL/inter losses contribute nothing.
+# This isolates whether the latent loss components help at 15-class scale.
+
+experiment:
+  name: "mce_full_15class_no_latent"
+  seed: 111
+
+model:
+  bottleneck_type: "latent_official"
+  encoder_arch: "wide_resnet50_2"
+  emb_dim: 2048
+
+training:
+  batch_size: 16
+  lr: 0.005
+  optimizer: "adam"
+  adam_betas: [0.5, 0.999]
+  weight_decay: 0.0
+  scheduler: "none"
+  loss_type: "cosine"
+  epochs: 200
+  img_size: 256
+  checkpoint_every: 50
+  num_workers: 4
+
+loss:
+  lambda_latent: 0.0
+  lambda_center: 1.5
+  lambda_kl: 0.05
+  lambda_inter: 1.0
+  margin: 0.3
+
+data:
+  mvtec_roots:
+    - "/home/data/mvtec/bottle"
+    - "/home/data/mvtec/cable"
+    - "/home/data/mvtec/capsule"
+    - "/home/data/mvtec/carpet"
+    - "/home/data/mvtec/grid"
+    - "/home/data/mvtec/hazelnut"
+    - "/home/data/mvtec/leather"
+    - "/home/data/mvtec/metal_nut"
+    - "/home/data/mvtec/pill"
+    - "/home/data/mvtec/screw"
+    - "/home/data/mvtec/tile"
+    - "/home/data/mvtec/toothbrush"
+    - "/home/data/mvtec/transistor"
+    - "/home/data/mvtec/wood"
+    - "/home/data/mvtec/zipper"
+
+eval:
+  anomaly_map_mode: "cosine"
+  image_score_mode: "max"
+  gaussian_sigma: 4
+  max_overlay_images: 20
+
+output:
+  save_dir: "results/${experiment.name}"

@@ -1,0 +1,57 @@
+# Base config — shared defaults for all experiments.
+# Not meant to be run directly. Other configs inherit or copy from this.
+#
+# Architecture: custom ResNet-50 encoder + GroupNorm OCE/LatentOCE bottleneck +
+# custom GroupNorm decoder. This was the early development architecture before
+# switching to the official RD4AD architecture (wide_resnet50_2 + BatchNorm).
+# Kept for reference; active experiments use rd4ad_official* or mce_* configs.
+
+experiment:
+  name: "default"
+  seed: 42
+
+model:
+  bottleneck_type: "latent"  # "official", "oce", or "latent"
+  encoder_arch: "resnet50"   # "wide_resnet50_2" or "resnet50"
+  mff_ch: 256
+  emb_dim: 512
+  gn_groups: 32
+
+training:
+  batch_size: 16
+  batch_stats: 16
+  batch_test: 1
+  lr: 1.0e-3
+  optimizer: "adamw"
+  adam_betas: [0.9, 0.999]
+  weight_decay: 1.0e-5
+  scheduler: "cosine"
+  loss_type: "whitened_mse"
+  epochs: 300
+  img_size: 256
+  use_cosine: true
+  cosine_weight: 0.5
+  checkpoint_every: 10
+  num_workers: 4
+
+loss:
+  lambda_latent: 0.1
+  lambda_center: 0.5
+  lambda_kl: 0.01
+  lambda_inter: 1.0
+  margin: 1.0
+
+data:
+  mvtec_roots:
+    - "/home/data/mvtec/metal_nut"
+
+eval:
+  anomaly_map_mode: "whitened_mse"
+  image_score_mode: "topk_zscore"
+  gaussian_sigma: 4
+  max_overlay_images: 20
+  topk_frac: 0.01
+  pro_num_thresholds: 200
+
+output:
+  save_dir: "results/${experiment.name}"

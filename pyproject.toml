@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rd4ad"
+version = "0.1.0"
+description = "RD4AD Multi-Class Anomaly Detection"
+requires-python = ">=3.10"
+dependencies = [
+    "torch",
+    "torchvision",
+    "numpy",
+    "pillow",
+    "scikit-learn",
+    "scikit-image",
+    "scipy",
+    "matplotlib",
+    "opencv-python",
+    "pandas",
+    "pyyaml",
+    "tqdm",
+]
+
+[project.optional-dependencies]
+viz = ["umap-learn", "plotly"]
+wandb = ["wandb"]
+tensorboard = ["tensorboard"]
+
+[tool.setuptools.packages.find]
+include = ["rd4ad*"]
